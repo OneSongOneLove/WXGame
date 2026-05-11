@@ -1,0 +1,13 @@
+{
+  "particleConfig": {
+    "scale": {"start": 0.8, "end": 0.2},
+    "speed": 150,
+    "blendMode": "SCREEN",
+    "emitter": {
+      "x": 0,
+      "y": 0,
+      "frequency": 100,
+      "emitterType": "RING"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+	"deviceOrientation":"portrait",
+	"showStatusBar":false,
+	"requiredPrivateInfos": ["getUserProfile"],
+	"networkTimeout":{
+		"request": 10000,
+		"connectSocket": 5000,
+		"uploadFile": 10000,
+		"downloadFile": 60000
+	},
+	"pages":["game"]
+}

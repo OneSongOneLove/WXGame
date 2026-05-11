@@ -1,0 +1,40 @@
+{
+  "name": "pintu-uniapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "拼图游戏（uni-app，Vue2.6），支持H5优先预览",
+  "scripts": {
+    "dev:h5": "cross-env NODE_ENV=development UNI_PLATFORM=h5 UNI_CLI_CONTEXT=. UNI_INPUT_DIR=src vue-cli-service uni-serve",
+    "build:h5": "cross-env NODE_ENV=production UNI_PLATFORM=h5 vue-cli-service uni-build",
+    "dev:web": "serve -s public -l 5173",
+    "info": "node node_modules/@dcloudio/vue-cli-plugin-uni/commands/info.js"
+  },
+  "dependencies": {
+    "vue": "^2.6.14",
+    "vuex": "^3.6.2",
+    "@dcloudio/uni-app": "2.0.2-3080720230703001"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.6",
+    "@dcloudio/types": "^3.3.3",
+    "@dcloudio/uni-cli-i18n": "2.0.2-3080720230703001",
+    "@dcloudio/uni-cli-shared": "2.0.2-3080720230703001",
+    "@dcloudio/uni-h5": "2.0.2-3080720230703001",
+    "@dcloudio/uni-i18n": "2.0.2-3080720230703001",
+    "@dcloudio/uni-migration": "2.0.2-3080720230703001",
+    "@dcloudio/uni-template-compiler": "^2.0.2-4080720251210002",
+    "@dcloudio/vue-cli-plugin-uni": "2.0.2-3080720230703001",
+    "@dcloudio/vue-cli-plugin-uni-optimize": "2.0.2-3080720230703001",
+    "@dcloudio/webpack-uni-pages-loader": "2.0.2-3080720230703001",
+    "@vue/cli-service": "~4.5.15",
+    "@vue/cli-shared-utils": "^4.5.15",
+    "@vue/component-compiler-utils": "^3.3.0",
+    "babel-loader": "^8.4.1",
+    "copy-webpack-plugin": "^5.1.2",
+    "cross-env": "^7.0.3",
+    "css-loader": "^4.2.2",
+    "html-webpack-plugin": "^4.5.2",
+    "serve": "^14.2.1",
+    "vue-template-compiler": "^2.6.14"
+  }
+}

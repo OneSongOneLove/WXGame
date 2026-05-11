@@ -1,0 +1,11 @@
+<!-- 游戏页面 -->
+<view class="game-container">
+  <!-- 游戏画布 -->
+  <canvas type="2d" id="gameCanvas" class="game-canvas" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd"></canvas>
+  
+  <!-- 游戏分数显示 -->
+  <view class="game-info" wx:if="{{gameState === 'playing'}}">
+    <view class="score">分数: {{score}}</view>
+    <view class="high-score">最高分: {{highScore}}</view>
+  </view>
+</view>

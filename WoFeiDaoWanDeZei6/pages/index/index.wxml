@@ -1,0 +1,19 @@
+<!-- 游戏页面 -->
+<view class="container">
+  <!-- 游戏画布容器 -->
+  <view class="game-container">
+    <canvas type="2d" id="gameCanvas" class="game-canvas" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd"></canvas>
+  </view>
+  
+  <!-- 游戏信息区域 -->
+  <view class="game-info" wx:if="{{showInfo}}">
+    <view class="score">分数: {{score}}</view>
+    <view class="high-score">最高分: {{highScore}}</view>
+  </view>
+  
+  <!-- 游戏控制按钮 -->
+  <view class="game-controls" wx:if="{{showControls}}">
+    <button class="btn btn-primary" bindtap="startGame">开始游戏</button>
+    <button class="btn btn-secondary" bindtap="restartGame">重新开始</button>
+  </view>
+</view>

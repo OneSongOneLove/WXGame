@@ -1,0 +1,29 @@
+{
+    "description": "消消乐",
+    "setting": {
+        "urlCheck": false,
+        "es6": true,
+        "postcss": true,
+        "minified": true,
+        "newFeature": true,
+        "babelSetting": {
+            "ignore": [],
+            "disablePlugins": [],
+            "outputPath": ""
+        },
+        "condition": false
+    },
+    "compileType": "game",
+    "libVersion": "3.14.1",
+    "appid": "wxd2dc9cf94cfd3d8e",
+    "projectname": "%E6%B6%88%E9%99%A4%E6%8D%95%E9%B1%BC",
+    "condition": {},
+    "packOptions": {
+        "ignore": [],
+        "include": []
+    },
+    "editorSetting": {
+        "tabIndent": "insertSpaces",
+        "tabSize": 4
+    }
+}

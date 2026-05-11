@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>拼图H5</title>
+  <style>
+    :root{
+      --q-bg-1:#f9f7ff;
+      --q-bg-2:#fff7fb;
+      --q-primary:#ff6fb1;
+      --q-primary-dark:#f15fa3;
+      --q-accent:#7bdff2;
+      --q-surface:#ffffff;
+      --q-shadow:rgba(141, 118, 202, .18);
+      --q-gap:#ddd;
+    }
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:#444;
+      background:
+        radial-gradient(46px 46px at 20% 15%, var(--q-bg-2), transparent 70%),
+        radial-gradient(46px 46px at 80% 85%, var(--q-bg-2), transparent 70%),
+        linear-gradient(135deg, var(--q-bg-1), #ffffff);
+    }
+    .page{
+      display:flex;flex-direction:column;align-items:center;
+      padding:20px 16px;gap:16px;
+    }
+    .toolbar{
+      display:flex;align-items:center;gap:12px;margin-bottom:4px;flex-wrap:wrap;
+      background:var(--q-surface);
+      padding:10px 12px;border-radius:16px;
+      box-shadow:0 6px 20px var(--q-shadow);
+    }
+    .btn{
+      padding:10px 16px;background:linear-gradient(180deg,var(--q-primary),var(--q-primary-dark));
+      color:#fff;border:none;border-radius:24px;cursor:pointer;
+      box-shadow:0 6px 14px rgba(255,111,177,.35);
+      transition:transform .08s ease, box-shadow .08s ease;
+    }
+    .btn:active{transform:scale(.98)}
+    .select{
+      padding:10px 14px;border:1px solid #e7e1f7;border-radius:24px;background:#fff;
+      color:#5a5a5a;box-shadow:0 2px 8px var(--q-shadow);
+    }
+    .stage{
+      position:relative;width:560px;height:560px;background:#faf6ff;overflow:hidden;display:block;
+      border-radius:24px;
+      box-shadow:0 10px 28px var(--q-shadow);
+    }
+    .tile{
+      position:absolute;left:0;top:0;box-sizing:border-box;border:1px solid var(--q-gap);padding:0;margin:0;
+      transition:transform .08s ease, box-shadow .08s ease, border-color .08s ease;cursor:grab;
+    }
+    .tile.dragging{transform:scale(0.98);box-shadow:0 6px 14px rgba(0,0,0,.12);border-color:var(--q-primary);cursor:grabbing}
+    .tile.drop-target{transform:scale(1.02);box-shadow:0 0 0 2px var(--q-accent) inset, 0 4px 12px rgba(0,0,0,.12)}
+    .drag-ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.98;transform:translate(-50%,-50%);box-shadow:0 10px 24px rgba(0,0,0,.25);border-radius:8px}
+    .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+    .overlay-content{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--q-surface);padding:18px;border-radius:16px;box-shadow:0 8px 22px var(--q-shadow)}
+    .overlay-text{color:#6a5acd;font-size:22px}
+    .preview-img{max-width:80%;max-height:62%;object-fit:contain;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+    .hidden-file{display:none}
+    @media (max-width:640px){
+      .stage{width:92vw;height:92vw}
+      .toolbar{gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="toolbar">
+      <button class="btn" id="uploadBtn">上传图片</button>
+      <select class="select" id="gridSelect">
+        <option value="3">3 x 3</option>
+        <option value="4">4 x 4</option>
+        <option value="5">5 x 5</option>
+        <option value="6">6 x 6</option>
+        <option value="7">7 x 7</option>
+      </select>
+      <button class="btn" id="shuffleBtn">打乱</button>
+      <button class="btn" id="resetBtn">还原</button>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="overlay" id="overlay" style="display:none;">
+      <div class="overlay-content">
+        <div class="overlay-text">拼图完成</div>
+        <img id="previewImg" class="preview-img" alt="原图预览"/>
+        <button class="btn" id="nextBtn">下一把</button>
+      </div>
+    </div>
+    <input id="fileInput" type="file" accept="image/*" class="hidden-file" />
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

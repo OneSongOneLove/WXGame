@@ -1,0 +1,36 @@
+{
+  "deviceOrientation": "portrait",
+  "networkTimeout": {
+    "request": 10000,
+    "connectSocket": 10000,
+    "uploadFile": 10000,
+    "downloadFile": 10000
+  },
+  "requiredBackgroundModes": ["audio"],
+  "resizable": false,
+  "usingComponents": {},
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "保存游戏截图到相册"
+    }
+  },
+  "enableDebug": false,
+  "gameOrientation": "portrait",
+  "showStatusBar": false,
+  "window": {
+    "backgroundColor": "#000000",
+    "navigationStyle": "custom"
+  },
+  "renderMode": "canvas",
+  "preloadBackgroundData": {
+    "urls": []
+  },
+  "lazyloadBackgroundData": false,
+  "usingGamesparks": false,
+  "gameOptions": {
+    "resizeCanvas": true,
+    "preserveDrawingBuffer": true,
+    "antialias": true,
+    "alpha": true
+  }
+}

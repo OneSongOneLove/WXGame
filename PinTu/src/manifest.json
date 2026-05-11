@@ -1,0 +1,20 @@
+{
+  "name": "拼图游戏",
+  "appid": "",
+  "description": "拼图小游戏（H5预览）",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": true,
+  "h5": {
+    "title": "拼图游戏",
+    "optimization": {
+      "treeShaking": true
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    }
+  }
+}
