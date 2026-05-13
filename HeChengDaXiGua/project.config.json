@@ -1,7 +1,36 @@
 {
     "description": "项目配置文件",
     "packOptions": {
-        "ignore": [],
+        "ignore": [
+            {
+                "value": "node_modules",
+                "type": "folder"
+            },
+            {
+                "value": "assets/imgs",
+                "type": "folder"
+            },
+            {
+                "value": "scripts",
+                "type": "folder"
+            },
+            {
+                "value": "package.json",
+                "type": "file"
+            },
+            {
+                "value": "package-lock.json",
+                "type": "file"
+            },
+            {
+                "value": "README.md",
+                "type": "file"
+            },
+            {
+                "value": "换皮说明.txt",
+                "type": "file"
+            }
+        ],
         "include": []
     },
     "setting": {
@@ -20,7 +49,7 @@
         "uglifyFileName": false,
         "checkInvalidKey": true,
         "checkSiteMap": true,
-        "uploadWithSourceMap": true,
+        "uploadWithSourceMap": false,
         "compileHotReLoad": false,
         "useMultiFrameRuntime": true,
         "useApiHook": true,
@@ -42,7 +71,7 @@
         "condition": false
     },
     "compileType": "game",
-    "libVersion": "3.14.1",
+    "libVersion": "3.16.0",
     "appid": "wxd2dc9cf94cfd3d8e",
     "projectname": "minigame-1",
     "condition": {},

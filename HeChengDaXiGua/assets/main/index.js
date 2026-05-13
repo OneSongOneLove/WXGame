@@ -497,19 +497,51 @@ window.__require = function t(e, o, n) {
             }
             return r(e, t), e.prototype.onLoad = function() {
                 this.node.scale = 0, this.light.runAction(cc.repeatForever(cc.rotateBy(1, 10))), 
-                this.node.runAction(cc.scaleTo(.2, 1).easing(cc.easeBackOut())), c.default.showInterstitialAd();
+                this.node.runAction(cc.scaleTo(.2, 1).easing(cc.easeBackOut()));
             }, e.prototype.start = function() {
-                this.score.string = "本局得分：" + a.default.gameScore.toString();
+                var i = this.score;
+                i.fontSize = Math.max(i.fontSize || 28, 32), i.lineHeight = 40, i.node.color = cc.color(255, 130, 168), 
+                i.string = "本局喵喵分 " + a.default.gameScore.toString(), this._refreshReviveButtonVisual(), 
+                this.scheduleOnce(function() {
+                    var t = a.default.reviveCountThisRound, i = a.default.shareExtraReviveUnlocked, n = t >= 2 ? "本局复活次数已用完，请重新开始或关闭结算" : 1 === t && !i ? "分享后可解锁本局第 2 次复活" : 1 === t && i ? "请点击复活继续游戏" : 0 === t && i ? "本局共有 2 次复活机会，请点击复活继续游戏" : "点击复活可继续游戏；分享可额外获得 1 次复活机会";
+                    s.default.showTip(n);
+                }, .35);
+            }, e.prototype._findChildByName = function(t, e) {
+                if (!t) return null;
+                if (t.name === e) return t;
+                for (var n = 0; n < t.children.length; n++) {
+                    var o = this._findChildByName(t.children[n], e);
+                    if (o) return o;
+                }
+                return null;
+            }, e.prototype._maxRevivesThisRound = function() {
+                return a.default.shareExtraReviveUnlocked ? 2 : 1;
+            }, e.prototype._canReviveNow = function() {
+                return a.default.reviveCountThisRound < this._maxRevivesThisRound();
+            }, e.prototype._refreshReviveButtonVisual = function() {
+                var t = this._findChildByName(this.node, "btn_rest"), e = t && t.getComponent(cc.Button);
+                if (e) {
+                    var n = this._canReviveNow();
+                    e.interactable = n, t.opacity = n ? 255 : 130;
+                }
             }, e.prototype.initScore = function() {}, e.prototype.rankButtonCallback = function() {}, 
             e.prototype.shareButtonCallback = function() {
-                c.default.shareText(function() {}, function() {});
+                var t = this;
+                !a.default.shareExtraReviveUnlocked && a.default.reviveCountThisRound < 2 && (a.default._awaitingShareForRevive = !0), 
+                c.default.shareText(function() {
+                    if (a.default._awaitingShareForRevive = !1, !a.default.shareExtraReviveUnlocked && a.default.reviveCountThisRound < 2) {
+                        a.default.shareExtraReviveUnlocked = !0, t._refreshReviveButtonVisual();
+                        var e = 0 === a.default.reviveCountThisRound ? "已获得额外复活机会，本局最多可复活 2 次" : "已获得额外复活机会，请点击复活";
+                        s.default.showTip(e);
+                    }
+                }, function() {
+                    a.default._awaitingShareForRevive = !1, s.default.showTip("分享失败或已取消");
+                });
             }, e.prototype.restGameButtonCallback = function() {
                 var t = this;
-                c.default.showVideoRewardedAd(function() {
-                    t._main.restGame(), a.default.isFinish = !1, t.node.destroy();
-                }, function() {
-                    s.default.showTip("播放视频失败");
-                });
+                if (a.default.reviveCountThisRound >= 2) return void s.default.showTip("本局复活次数已用完");
+                if (1 === a.default.reviveCountThisRound && !a.default.shareExtraReviveUnlocked) return void s.default.showTip("请先分享以解锁本局第 2 次复活");
+                a.default.reviveCountThisRound++, t._main.restGame(), a.default.isFinish = !1, t.node.destroy();
             }, e.prototype.closeButtonCallback = function() {
                 a.default.isFinish = !1, a.default.gameScore = 0, this.node.destroy(), this._main.gameOver();
             }, i([ p(cc.Label) ], e.prototype, "score", void 0), i([ p(cc.Node) ], e.prototype, "light", void 0), 
@@ -537,7 +569,7 @@ window.__require = function t(e, o, n) {
         var r = cc._decorator, i = r.ccclass, a = (r.property, function() {
             function t() {}
             return t.BallSize = [ 50, 80, 100, 120, 170, 200, 220, 250, 300, 380, 400, 80 ], 
-            t.gameScore = 0, t.isFinish = !1, n([ i ], t);
+            t.gameScore = 0, t.isFinish = !1, t.reviveCountThisRound = 0, t.shareExtraReviveUnlocked = !1, t._awaitingShareForRevive = !1, n([ i ], t);
         }());
         o.default = a, cc._RF.pop();
     }, {} ],
@@ -625,21 +657,69 @@ window.__require = function t(e, o, n) {
                 return e.ballPre = null, e.ballContent = null, e.mainLayer = null, e.touchlContent = null, 
                 e.currentBall = null, e.score = null, e.finishPre = null, e.currentIndex = 0, e.ballPosY = 500, 
                 e.touchTime = !0, e.autoBallLabel = null, e.magnetLabel = null, e.currentAutoNum = 5, 
-                e.currentMagnetNum = 3, e;
+                e.currentMagnetNum = 3, e._dieLineTopBallLocal = null, e;
             }
             return r(e, t), e.prototype.onLoad = function() {
                 s.default.setPlatform(l.PlatformType.WEB_WX), s.default.ShowShareMenu(function() {}), 
-                this.score.string = "0", a.default.isFinish = !1;
+                this.score.string = "喵喵分 0", a.default.isFinish = !1;
+                var sc = this.score;
+                sc.fontSize = Math.max(sc.fontSize || 28, 34), sc.lineHeight = 42, sc.node.color = cc.color(255, 130, 168);
+                var rp = this.magnetLabel && this.magnetLabel.node && this.magnetLabel.node.parent && this.magnetLabel.node.parent.parent && this.magnetLabel.node.parent.parent.parent;
+                rp && (rp.active = !1);
                 var t = cc.director.getPhysicsManager();
                 t.enabled = !0, t.gravity = cc.v2(0, -1200), this.touchlContent.on(cc.Node.EventType.TOUCH_START, this.touchBegan, this), 
                 this.touchlContent.on(cc.Node.EventType.TOUCH_END, this.touchEnd, this), this.touchlContent.on(cc.Node.EventType.TOUCH_CANCEL, this.touchEnd, this), 
-                this.touchlContent.on(cc.Node.EventType.TOUCH_MOVE, this.touchMove, this);
+                this.touchlContent.on(cc.Node.EventType.TOUCH_MOVE, this.touchMove, this), this._refreshDieLineTopInBallSpace(), 
+                this.scheduleOnce(function() {
+                    this._refreshDieLineTopInBallSpace(), this._alignScoreLayoutWithWxMenu();
+                }, 0), this.scheduleOnce(function() {
+                    this._refreshDieLineTopInBallSpace();
+                }, .15);
+                if ("undefined" != typeof wx && wx.onShow && !wx.__HC_shareReviveOnShow) {
+                    wx.__HC_shareReviveOnShow = !0;
+                    var e = a, o = d;
+                    wx.onShow(function() {
+                        if (!e.default._awaitingShareForRevive) return;
+                        e.default._awaitingShareForRevive = !1;
+                        if (!e.default.shareExtraReviveUnlocked && e.default.reviveCountThisRound < 2) {
+                            e.default.shareExtraReviveUnlocked = !0, o.default.showTip(0 === e.default.reviveCountThisRound ? "已获得额外复活机会，本局最多可复活 2 次" : "已获得额外复活机会，请点击复活");
+                            var t = function n(t) {
+                                if (!t) return null;
+                                var r = t.getComponent("FinishView");
+                                if (r) return r;
+                                for (var i = 0; i < t.children.length; i++) {
+                                    var a = n(t.children[i]);
+                                    if (a) return a;
+                                }
+                                return null;
+                            }, r = cc.director.getScene(), i = r && t(r);
+                            i && i._refreshReviveButtonVisual && i._refreshReviveButtonVisual();
+                        }
+                    });
+                }
+            }, e.prototype._refreshDieLineTopInBallSpace = function() {
+                if (!this.ballContent) return;
+                var t = cc.find("lineLayout", this.node);
+                if (t && t.parent) {
+                    var e = t.height * (1 - t.anchorY), n = t.convertToWorldSpaceAR(cc.v2(0, e)), r = this.ballContent.convertToNodeSpaceAR(n).y;
+                    this._dieLineTopBallLocal = isFinite(r) && r >= 400 && r <= 600 ? r : 508;
+                } else null == this._dieLineTopBallLocal && (this._dieLineTopBallLocal = 508);
+            }, e.prototype._alignScoreLayoutWithWxMenu = function() {
+                var t = this.score && this.score.node;
+                if (!t) return;
+                for (var e = t; e && "ScoreLayout" !== e.name; ) e = e.parent;
+                if (!e || !e.parent) return;
+                var n = cc.find("Canvas") || this.node;
+                if ("undefined" != typeof wx && wx.getMenuButtonBoundingClientRect && wx.getSystemInfoSync) try {
+                    var r = wx.getMenuButtonBoundingClientRect(), i = wx.getSystemInfoSync(), o = cc.winSize, a = r.top + r.height / 2, c = o.height * (.5 - a / i.screenHeight), s = n.convertToWorldSpaceAR(cc.v2(0, c)), l = e.convertToWorldSpaceAR(cc.v2(0, 0)), u = cc.v2(l.x, s.y), h = e.parent.convertToNodeSpaceAR(u);
+                    e.y = h.y;
+                } catch (t) {
+                    e.y = 569.856;
+                } else e.y = 569.856;
             }, e.prototype.start = function() {
-                this.currentAutoNum = 5, this.currentMagnetNum = 3, this.autoBallLabel.string = this.currentAutoNum.toString() + "/5", 
-                this.magnetLabel.string = this.currentMagnetNum.toString() + "/3", this.currentBall.getComponent("CurrentBall").initBall(this.currentIndex), 
-                this.score.string = a.default.gameScore.toString(), s.default.showBannerAd(function() {
-                    console.log("展示Banner广告");
-                });
+                this.currentAutoNum = 5, this.currentMagnetNum = 3, this.autoBallLabel && (this.autoBallLabel.string = this.currentAutoNum.toString() + "/5"), 
+                this.magnetLabel && (this.magnetLabel.string = this.currentMagnetNum.toString() + "/3"), this.currentBall.getComponent("CurrentBall").initBall(this.currentIndex), 
+                this.score.string = "喵喵分 " + a.default.gameScore.toString();
             }, e.prototype.touchBegan = function(t) {
                 if (0 != this.touchTime) {
                     var e = this.node.convertToNodeSpaceAR(t.getLocation());
@@ -656,19 +736,20 @@ window.__require = function t(e, o, n) {
                     this.touchTime = !0;
                 }, .5));
             }, e.prototype.setScore = function(t) {
-                1 != a.default.isFinish && (a.default.gameScore = a.default.gameScore + t, this.score.string = a.default.gameScore.toString());
+                1 != a.default.isFinish && (a.default.gameScore = a.default.gameScore + t, this.score.string = "喵喵分 " + a.default.gameScore.toString());
             }, e.prototype.initScore = function() {
-                this.score.string = a.default.gameScore.toString();
+                this.score.string = "喵喵分 " + a.default.gameScore.toString();
             }, e.prototype.setAutoBallLabel = function() {
-                this.autoBallLabel.string = this.currentAutoNum.toString() + "/5";
+                this.autoBallLabel && (this.autoBallLabel.string = this.currentAutoNum.toString() + "/5");
             }, e.prototype.setMagnetLabel = function() {
-                this.magnetLabel.string = this.currentMagnetNum.toString() + "/3";
+                this.magnetLabel && (this.magnetLabel.string = this.currentMagnetNum.toString() + "/3");
             }, e.prototype.nextBall = function() {
                 var t = Math.round(3 * Math.random());
                 this.currentIndex = t, this.currentBall.x = 0, this.currentBall.getComponent("CurrentBall").initBall(t);
             }, e.prototype.createBall = function(t) {
                 var e = cc.instantiate(this.ballPre), o = e.getComponent("BallItem");
                 o._main = this, o.initBall(this.currentIndex), e.setPosition(t), this.ballContent.addChild(e), 
+                e._createdAt = Date.now(), 
                 this.currentBall.active = !1, this.scheduleOnce(function() {
                     this.currentBall.active = !0, this.nextBall();
                 }, .5);
@@ -676,20 +757,20 @@ window.__require = function t(e, o, n) {
                 this.setScore(e), c.default.playEffectMusic("music/hit.mp3");
                 var o = cc.instantiate(this.ballPre), n = o.getComponent("BallItem");
                 o.scale = .3, o.runAction(cc.scaleTo(.3, 1).easing(cc.easeBackOut())), n._main = this, 
-                n.initBall(e), n.createEffect(e), o.setPosition(t), this.ballContent.addChild(o);
+                n.initBall(e), n.createEffect(e), o.setPosition(t), this.ballContent.addChild(o), o._createdAt = Date.now();
             }, e.prototype.autoBall = function() {
                 this.currentIndex = 11, this.currentBall.x = 0, this.currentBall.getComponent("CurrentBall").initBall(11);
             }, e.prototype.autoBallButtonCallback = function() {
                 var t = this;
                 t.currentAutoNum > 0 ? s.default.showVideoRewardedAd(function() {
-                    t.autoBall(), t.currentAutoNum -= 1, t.autoBallLabel.string = t.currentAutoNum.toString() + "/5";
+                    t.autoBall(), t.currentAutoNum -= 1, t.autoBallLabel && (t.autoBallLabel.string = t.currentAutoNum.toString() + "/5");
                 }, function() {
                     d.default.showTip("播放视频失败");
                 }) : d.default.showTip("次数用完了");
             }, e.prototype.magnetBallButtonCallback = function() {
                 var t = this;
                 t.currentMagnetNum > 0 ? s.default.showVideoRewardedAd(function() {
-                    t.isCheckDestroy(), t.currentMagnetNum -= 1, t.magnetLabel.string = t.currentMagnetNum.toString() + "/3";
+                    t.isCheckDestroy(), t.currentMagnetNum -= 1, t.magnetLabel && (t.magnetLabel.string = t.currentMagnetNum.toString() + "/3");
                 }, function() {
                     d.default.showTip("播放视频失败");
                 }) : d.default.showTip("次数用完了");
@@ -712,16 +793,21 @@ window.__require = function t(e, o, n) {
                     }
                 }
             }, e.prototype.isCheckFinish = function() {
+                var e = Date.now();
                 for (var t = 0; t < this.ballContent.children.length; t++) {
-                    if (this.ballContent.children[t].y > this.ballPosY + 30 && 0 == a.default.isFinish) {
-                        var e = cc.instantiate(this.finishPre);
-                        return e.getComponent("FinishView")._main = this, this.node.addChild(e), a.default.isFinish = !0, 
+                    var n = this.ballContent.children[t];
+                    if (!(n._createdAt && e - n._createdAt < 1200)) {
+                        var r = n.getBoundingBox(), i = r.y + r.height;
+                        if (i > this.ballPosY && 0 == a.default.isFinish) {
+                            var o = cc.instantiate(this.finishPre);
+                            return o.getComponent("FinishView")._main = this, this.node.addChild(o), a.default.isFinish = !0, 
                         !0;
+                        }
                     }
                 }
             }, e.prototype.gameOver = function() {
-                this.score.string = a.default.gameScore.toString(), this.currentAutoNum = 5, this.currentMagnetNum = 3, 
-                this.autoBallLabel.string = this.currentAutoNum.toString() + "/5", this.magnetLabel.string = this.currentMagnetNum.toString() + "/3";
+                a.default.reviveCountThisRound = 0, a.default.shareExtraReviveUnlocked = !1, a.default._awaitingShareForRevive = !1, this.score.string = "喵喵分 " + a.default.gameScore.toString(), this.currentAutoNum = 5, this.currentMagnetNum = 3, 
+                this.autoBallLabel && (this.autoBallLabel.string = this.currentAutoNum.toString() + "/5"), this.magnetLabel && (this.magnetLabel.string = this.currentMagnetNum.toString() + "/3");
                 for (var t = 0; t < this.ballContent.children.length; t++) {
                     var e = this.ballContent.children[t];
                     e.getComponent("BallItem").createEffect1(e.getComponent("BallItem").getBallIndex());
@@ -1351,9 +1437,18 @@ window.__require = function t(e, o, n) {
             }, t.prototype.wechatHideCreateGridAd = function() {
                 this.gridAd && this.gridAd.hide();
             }, t.prototype.wechatShareText = function(t, e) {
-                void 0 === e && (e = null), wx.shareAppMessage({
+                void 0 === e && (e = null);
+                var o = !1, n = function() {
+                    o || (o = !0, t && t());
+                };
+                wx.shareAppMessage({
                     title: "欢乐消不停，合成大西瓜!",
-                    imageUrl: "http://simg.chuanglinggame.com/share.png"
+                    imageUrl: "http://simg.chuanglinggame.com/share.png",
+                    success: n,
+                    fail: function(t) {
+                        e && e(t);
+                    },
+                    complete: n
                 });
             }, t.prototype.wechatShareTimeline = function(t, e) {
                 void 0 === e && (e = null), console.log("分享朋友圈"), wx.onShareTimeline(function() {

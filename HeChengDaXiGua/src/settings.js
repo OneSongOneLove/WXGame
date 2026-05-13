@@ -5,7 +5,7 @@ window._CCSettings = {
     hasResourcesBundle: true,
     hasStartSceneBundle: false,
     remoteBundles: [],
-    subpackages: [],
+    subpackages: [ "resources" ],
     launchScene: "db://assets/scene/MainScene.fire",
     orientation: "portrait",
     server: "",

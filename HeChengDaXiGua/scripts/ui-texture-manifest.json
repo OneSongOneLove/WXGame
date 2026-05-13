@@ -1,0 +1,27 @@
+{
+  "note": "换 UI 贴图时像素尺寸需与原图一致，否则可能白块。可用 scripts/find-native-by-hash.js 根据哈希搜索路径。",
+  "resources_native_root": "subpackages/resources/native",
+  "items": [
+    {
+      "name": "images/b",
+      "用途": "主界面最底层「background」节点用的贴图（通常为 1×1 拉伸铺满屏，配合节点着色呈现底色）",
+      "nativeHash": "8599f",
+      "示例路径": "subpackages/resources/native/98/98c60534-e4c5-4f45-8e47-c53ff8d38952.8599f.png",
+      "建议尺寸": "保持与原文件一致（当前仓库内约为 1×1）；若要上大图背景需改 Cocos 工程内 SpriteFrame"
+    },
+    {
+      "name": "images/yb",
+      "用途": "左上角分数条底板（含菱形/月亮等装饰那条横条）",
+      "nativeHash": "11a43",
+      "示例路径": "subpackages/resources/native/0c/0ca04556-8577-4ac7-ab89-e39307cc5a0b.11a43.png",
+      "建议尺寸": "202×80（与 import 里 SpriteFrame originalSize 一致）"
+    },
+    {
+      "name": "images/p_yb",
+      "用途": "右侧道具区小底板（若仍在使用）",
+      "nativeHash": "f4249",
+      "示例路径": "subpackages/resources/native/1e/1e6d021f-6812-40bd-9df8-7a792d472160.f4249.png",
+      "建议尺寸": "178×52"
+    }
+  ]
+}

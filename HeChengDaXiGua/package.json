@@ -1,0 +1,8 @@
+{
+  "name": "hecheng-daxigua-tools",
+  "private": true,
+  "description": "本地换皮脚本依赖",
+  "dependencies": {
+    "jimp": "^0.22.12"
+  }
+}
