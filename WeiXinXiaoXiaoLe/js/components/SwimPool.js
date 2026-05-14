@@ -3,6 +3,7 @@ import { createSkeleton, randomNum } from "../utils/util";
 import { pubsub } from "./Tools";
 
 const { Event, Handler, Tween } = Laya;
+const SWIM_FISH_IDS = ["5", "8"];
 
 let fishes = [];
 let shock = [];
@@ -102,7 +103,7 @@ class Fish extends Laya.Sprite {
 	}
 
 	init() {
-		let skeleton = this.skeleton = createSkeleton(`res/fish${['5','8'][randomNum(2)]}`);
+		let skeleton = this.skeleton = createSkeleton(`res/fish${SWIM_FISH_IDS[randomNum(SWIM_FISH_IDS.length)]}`);
 		skeleton.rotation = 90;
 		this.addChild(skeleton);
 		skeleton.play(0, true);
