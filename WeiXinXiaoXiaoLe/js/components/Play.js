@@ -4,7 +4,7 @@ import { pubsub } from "./Tools";
 
 const { Event, Handler, Tween, Ease } = Laya;
 
-const COLORS = ["o","b","g","r","p"];
+const COLORS = ["o","g","r","p"];
 const ROWS = 8, COLS = 8;
 const GEM_SIZE = 80;
 const MIN_CLEAR = 3;
@@ -37,22 +37,107 @@ export default class Play extends Laya.Sprite {
     }
 
     initScore() {
+        // 当前分
         let panle = this.scrollPanel = new Laya.Text();
         panle.font = "prizeFont";
-        panle.zOrder = 10;
-        panle.width = 300;
-        panle.align = "center";
-        panle.text = this.score;
-        let highPanel = new Laya.Text();
+        panle.zOrder = 1000;
+        panle.width = 260;
+        panle.height = 60;
+        panle.fontSize = 42;
+        panle.color = "#FFFFFF";
+        panle.stroke = 2;
+        panle.strokeColor = "#0B3A66";
+        panle.align = "left";
+        panle.valign = "middle";
+        panle.text = `分数: ${this.score}`;
+
+        // 最高分
+        let highPanel = this.highPanel = new Laya.Text();
         highPanel.font = "prizeFont";
-        highPanel.zOrder = 10;
-        highPanel.width = 300;
-        highPanel.align = "center";
+        highPanel.zOrder = 1000;
+        highPanel.height = 60;
+        highPanel.fontSize = 32;
+        highPanel.color = "#FFFFFF";
+        highPanel.stroke = 2;
+        highPanel.strokeColor = "#0B3A66";
+        highPanel.align = "right";
+        highPanel.valign = "middle";
         highPanel.text = `最高分: ${this.highScore}`;
-        highPanel.pos(1020, 150);
-        Laya.stage.addChild(highPanel);
-        panle.pos(1020, 50);
-        Laya.stage.addChild(panle);
+
+        // 记录一下，方便后续把 HUD 提到最上层（避免被其他显示对象遮挡）
+        this.hudNodes = [panle, highPanel];
+    }
+
+    /**
+     * 把分数 HUD 提到舞台最上层（例如 Main 里后续又 addChild 时）
+     */
+    bringHudToTop() {
+        if (!Laya || !Laya.stage) return;
+        const nodes = (this.hudNodes || [this.scrollPanel, this.highPanel]).filter(Boolean);
+        // zOrder + sortChildren：对某些场景层级更稳定
+        nodes.forEach(node => node.zOrder = 99999);
+        // 依次置顶，最后一个会在最上面
+        nodes.forEach(node => {
+            if (node.parent === Laya.stage) {
+                Laya.stage.setChildIndex(node, Laya.stage.numChildren - 1);
+            }
+        });
+        if (typeof Laya.stage.sortChildren === "function") {
+            Laya.stage.sortChildren();
+        }
+    }
+
+    /**
+     * 按“棋盘（方块）左右边界”对齐 HUD：
+     * - 分数：对齐棋盘左边界（红框位置）
+     * - 最高分：在棋盘右边界内右对齐（绿框位置）
+     */
+    layoutHudToBoard() {
+        if (!this.scrollPanel || !this.highPanel) return;
+        if (!Laya || !Laya.stage) return;
+
+        // 棋盘（方块）区域：Play 内部坐标从 (0,0) 开始，宽高 = COLS/ROWS * GEM_SIZE
+        const p = this.localToGlobal(new Laya.Point(0, 0));
+        const boardLeftX = p.x;
+        const boardRightX = p.x + COLS * GEM_SIZE;
+
+        // HUD 位置设定在棋盘正上方，红色框/绿色框的位置
+        const gapToBoard = 48; // 距离棋盘的间距
+        const hudY = p.y - this.scrollPanel.height - gapToBoard;
+
+        // HUD 位于胶囊按钮下方，不再用胶囊左边界裁剪，保证最高分贴到棋盘右侧绿框。
+        const rightEdge = boardRightX;
+
+        // 左侧分数（红框）：直接对齐棋盘左边界
+        this.scrollPanel.width = 260;
+        this.scrollPanel.align = "left";
+        this.scrollPanel.pos(boardLeftX, hudY);
+
+        // 右侧最高分（绿框）：固定右侧区域，文本右对齐，最后一个数字贴住右边界。
+        this.highPanel.width = 260;
+        this.highPanel.align = "right";
+        this.highPanel.pos(rightEdge - this.highPanel.width, hudY);
+
+        // 置顶（避免被其他对象盖住）
+        this.bringHudToTop();
+    }
+
+    /**
+     * 挂载 HUD 到指定父容器（默认是 stage）。
+     * 说明：不要在构造函数里直接 add 到 stage，避免后续 Main 再 addChild 时把 HUD 盖住。
+     */
+    mountHud(parent) {
+        parent = parent || Laya.stage;
+        if (!parent) return;
+        const nodes = (this.hudNodes || [this.scrollPanel, this.highPanel]).filter(Boolean);
+        nodes.forEach(node => {
+            node.mouseEnabled = false;
+            if (node.parent !== parent) {
+                node.removeSelf();
+                parent.addChild(node);
+            }
+        });
+        this.layoutHudToBoard();
     }
 
     create() {
@@ -256,7 +341,7 @@ export default class Play extends Laya.Sprite {
             for (let j = 0; j < ct; j++) {
                 let posY = -j-1;
                 let gem = ctCols[posY];
-                gem.color = COLORS[randomNum(COLORS.length-1)];
+                gem.color = this.getRandomGemColor();
                 gem.reset();
 
                 gem.pos(gem.posX*GEM_SIZE+GEM_SIZE/2, posY*GEM_SIZE+GEM_SIZE/2);
@@ -307,6 +392,10 @@ export default class Play extends Laya.Sprite {
         }
     }
 
+    getRandomGemColor() {
+        return COLORS[randomNum(COLORS.length)];
+    }
+
     randomColor(gem) {
         var prev1x = this.getGem(gem.posX - 1, gem.posY),
             prev2x = this.getGem(gem.posX - 2, gem.posY),
@@ -315,7 +404,7 @@ export default class Play extends Laya.Sprite {
         var xColor = prev1x && prev2x && prev1x.color == prev2x.color && prev1x.color,
             yColor = prev1y && prev2y && prev1y.color == prev2y.color && prev1y.color;
         do {
-            gem.color = COLORS[randomNum(COLORS.length-1)];
+            gem.color = this.getRandomGemColor();
         } while (gem.color === xColor || gem.color === yColor);
         gem.reset();
     }
@@ -337,8 +426,12 @@ export default class Play extends Laya.Sprite {
     }
 
     updateText() {
-        this.scrollPanel.text = this.score;
-        Laya.stage.getChildAt(Laya.stage.numChildren-1).text = `最高分: ${this.highScore}`;
+        if (this.scrollPanel) this.scrollPanel.text = `分数: ${this.score}`;
+        if (this.highPanel) {
+            this.highPanel.text = `最高分: ${this.highScore}`;
+            // 文本改变后可能宽度变化，重新布局以确保始终贴紧右边缘
+            this.layoutHudToBoard();
+        }
     }
 
 }

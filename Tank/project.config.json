@@ -14,7 +14,7 @@
         "condition": false
     },
     "compileType": "game",
-    "libVersion": "3.7.10",
+    "libVersion": "3.16.0",
     "appid": "wxd2dc9cf94cfd3d8e",
     "projectname": "Tank",
     "miniprogramRoot": "",

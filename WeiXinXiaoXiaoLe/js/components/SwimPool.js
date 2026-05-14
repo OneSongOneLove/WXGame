@@ -10,6 +10,17 @@ let naval;
 let shaked = false;
 
 let fishList = [];
+function getSwimBounds() {
+	const stageWidth = (Laya.stage && Laya.stage.width) || 750;
+	const stageHeight = (Laya.stage && Laya.stage.height) || 1334;
+	return {
+		minX: 30,
+		maxX: Math.max(30, stageWidth - 30),
+		minY: 20,
+		maxY: Math.max(20, stageHeight - 20),
+	};
+}
+
 export default class SwimPool extends Laya.Sprite {
 
 	constructor() {
@@ -19,10 +30,14 @@ export default class SwimPool extends Laya.Sprite {
 
 	init() {
 		pubsub.on("KILL_5", this, (num)=> {
+			const bounds = getSwimBounds();
 			for (let i=0; i< num; i++) {
 				let fish = new Fish();
 				fish.speed = 30;
-				fish.pos(randomNum(1304, 30),randomNum(730,20));
+				fish.pos(
+					randomNum(bounds.maxX, bounds.minX),
+					randomNum(bounds.minY + 140, bounds.minY - 120)
+				);
 				this.addChild(fish);
 			}
 		});
@@ -91,22 +106,24 @@ class Fish extends Laya.Sprite {
 		skeleton.rotation = 90;
 		this.addChild(skeleton);
 		skeleton.play(0, true);
-		this.rotation = randomNum(360);
+		// 竖屏下优先让鱼从上往下游，避免保留横屏时代的右向运动观感。
+		this.rotation = randomNum(120, 60);
 		this.swim();
 	}
 
 	swim() {
 		this.timer.frameLoop(1, this, ()=> {
+			const bounds = getSwimBounds();
 			let x = this.x;
 			let y = this.y;
-			if (x<=30) {
-				this.rotation  = randomNum(270+30,450-30)%360;
-			} else if (x>=1304) {
-				this.rotation = randomNum(90+30,270-30);
-			} else if (y<=20) {
-				this.rotation = randomNum(0+30,180-30);
-			} else if (y>=730) {
-				this.rotation = randomNum(180+30,360-30);
+			if (x <= bounds.minX) {
+				this.rotation = randomNum(405, 315) % 360;
+			} else if (x >= bounds.maxX) {
+				this.rotation = randomNum(225, 135);
+			} else if (y <= bounds.minY) {
+				this.rotation = randomNum(135, 45);
+			} else if (y >= bounds.maxY) {
+				this.rotation = randomNum(315, 225);
 			}
 			if (naval && (Math.abs(this.x-naval[0])<=10&&Math.abs(this.y-naval[1])<=10) ) {
 				return this.destroy();

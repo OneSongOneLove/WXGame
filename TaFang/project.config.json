@@ -1,7 +1,7 @@
 {
     "appid": "wxd2dc9cf94cfd3d8e",
     "compileType": "game",
-    "libVersion": "3.7.11",
+    "libVersion": "3.16.0",
     "packOptions": {
         "ignore": [],
         "include": []
