@@ -40,7 +40,7 @@
         "condition": false
     },
     "compileType": "game",
-    "libVersion": "3.14.1",
+    "libVersion": "3.16.0",
     "appid": "wxcd0cbca637af9217",
     "projectname": "TingCheWei",
     "simulatorType": "wechat",

@@ -17,7 +17,11 @@ export default class Gem  extends Laya.Sprite {
 		this.scale(1,1);
     	let texture = Laya.loader.getRes(`fish/${this.color}.png`);
     	this.graphics.clear();
-    	this.graphics.drawTexture(texture, (78-texture.width)/2, (78-texture.height)/2);
+        const maxSize = 72;
+        const scale = Math.min(maxSize / texture.width, maxSize / texture.height, 1);
+        const drawWidth = texture.width * scale;
+        const drawHeight = texture.height * scale;
+    	this.graphics.drawTexture(texture, (78-drawWidth)/2, (78-drawHeight)/2, drawWidth, drawHeight);
     	this.visible = true;
     }
 
