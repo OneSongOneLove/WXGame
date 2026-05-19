@@ -1,5 +1,11 @@
 const { Event, Handler, Tween, Ease } = Laya;
 
+const SPECIAL_TEXTURES = {
+    shark: "boom-fish/shark.png",
+    whale: "boom-fish/whale.png",
+    octopus: "boom-fish/octopus.png",
+};
+
 export default class Gem  extends Laya.Sprite {
 
     constructor() {
@@ -9,32 +15,26 @@ export default class Gem  extends Laya.Sprite {
         this.specialType = null;
     }
 
+    getTexturePath() {
+        if (this.specialType && SPECIAL_TEXTURES[this.specialType]) {
+            return SPECIAL_TEXTURES[this.specialType];
+        }
+        return `fish/${this.color}.png`;
+    }
+
     renderGem() {
 		this.alive = true;
 		this.alpha = 1;
 		this.scale(1,1);
-    	let texture = Laya.loader.getRes(`fish/${this.color}.png`);
+    	let texture = Laya.loader.getRes(this.getTexturePath());
     	this.graphics.clear();
+        if (!texture) return;
         const maxSize = 72;
         const scale = Math.min(maxSize / texture.width, maxSize / texture.height, 1);
         const drawWidth = texture.width * scale;
         const drawHeight = texture.height * scale;
     	this.graphics.drawTexture(texture, (78-drawWidth)/2, (78-drawHeight)/2, drawWidth, drawHeight);
-        this.drawSpecialBadge();
     	this.visible = true;
-    }
-
-    drawSpecialBadge() {
-        if (!this.specialType) return;
-
-        if (this.specialType === "bomb") {
-            this.graphics.drawCircle(40, 40, 31, null, "#FFE066", 4);
-            this.graphics.drawCircle(58, 24, 6, "#FFE066");
-        } else if (this.specialType === "rainbow") {
-            this.graphics.drawCircle(40, 40, 31, null, "#C56BFF", 4);
-            this.graphics.drawCircle(40, 40, 10, "#FFFFFF");
-            this.graphics.drawCircle(40, 40, 6, "#6BE6FF");
-        }
     }
 
     reset() {

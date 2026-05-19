@@ -56,6 +56,7 @@ export default class Main {
 		
 		Laya.loader.load([
 			{ url: "res/atlas/fish.json", type: "atlas" },
+			{ url: "res/atlas/boom-fish.json", type: "atlas" },
 			{ url: "res/bg_cells.png", type: "image" },
 			{ url: "res/bg.png", type: "image" },
 			{ url: "res/fish5.sk", type: "arraybuffer" },

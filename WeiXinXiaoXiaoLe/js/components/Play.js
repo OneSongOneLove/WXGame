@@ -7,8 +7,14 @@ const { Event, Handler, Tween, Ease } = Laya;
 const COLORS = ["o", "g", "r", "p"];
 const GOAL_TYPES = ["collect", "score"];
 const SPECIAL_TYPES = {
-    BOMB: "bomb",
-    RAINBOW: "rainbow",
+    SHARK: "shark",
+    WHALE: "whale",
+    OCTOPUS: "octopus",
+};
+const SPECIAL_PRIORITY = {
+    [SPECIAL_TYPES.SHARK]: 1,
+    [SPECIAL_TYPES.OCTOPUS]: 2,
+    [SPECIAL_TYPES.WHALE]: 3,
 };
 const ROWS = 8, COLS = 8;
 const GEM_SIZE = 80;
@@ -637,19 +643,20 @@ export default class Play extends Laya.Sprite {
     }
 
     tryActivateSwapSpecial(g1, g2) {
-        const hasRainbow = g1.specialType === SPECIAL_TYPES.RAINBOW || g2.specialType === SPECIAL_TYPES.RAINBOW;
-        const hasBomb = g1.specialType === SPECIAL_TYPES.BOMB || g2.specialType === SPECIAL_TYPES.BOMB;
-        if (!hasRainbow && !hasBomb) {
+        const hasWhale = g1.specialType === SPECIAL_TYPES.WHALE || g2.specialType === SPECIAL_TYPES.WHALE;
+        const hasOctopus = g1.specialType === SPECIAL_TYPES.OCTOPUS || g2.specialType === SPECIAL_TYPES.OCTOPUS;
+        const hasShark = g1.specialType === SPECIAL_TYPES.SHARK || g2.specialType === SPECIAL_TYPES.SHARK;
+        if (!hasWhale && !hasOctopus && !hasShark) {
             return false;
         }
 
         this.beginTurn();
         const clearSet = new Set();
 
-        if (hasRainbow) {
-            const rainbowGem = g1.specialType === SPECIAL_TYPES.RAINBOW ? g1 : g2;
-            const otherGem = rainbowGem === g1 ? g2 : g1;
-            if (otherGem.specialType === SPECIAL_TYPES.RAINBOW) {
+        if (hasWhale) {
+            const whaleGem = g1.specialType === SPECIAL_TYPES.WHALE ? g1 : g2;
+            const otherGem = whaleGem === g1 ? g2 : g1;
+            if (otherGem.specialType === SPECIAL_TYPES.WHALE) {
                 this.getAllAliveGems().forEach(gem => clearSet.add(gem));
             } else {
                 this.getAllAliveGems().forEach(gem => {
@@ -659,10 +666,18 @@ export default class Play extends Laya.Sprite {
                 });
                 clearSet.add(otherGem);
             }
-            clearSet.add(rainbowGem);
+            clearSet.add(whaleGem);
+        } else if (hasOctopus) {
+            [g1, g2].forEach(gem => {
+                if (gem.specialType === SPECIAL_TYPES.OCTOPUS) {
+                    this.addCrossLinesToSet(gem, clearSet);
+                }
+            });
+            clearSet.add(g1);
+            clearSet.add(g2);
         } else {
             [g1, g2].forEach(gem => {
-                if (gem.specialType === SPECIAL_TYPES.BOMB) {
+                if (gem.specialType === SPECIAL_TYPES.SHARK) {
                     this.addBombAreaToSet(gem, clearSet);
                 }
             });
@@ -674,6 +689,11 @@ export default class Play extends Laya.Sprite {
         return true;
     }
 
+    getMatchLineColor(gem) {
+        if (!gem || !gem.alive || gem.specialType) return null;
+        return gem.color;
+    }
+
     findMatches() {
         const matches = [];
 
@@ -682,7 +702,7 @@ export default class Play extends Laya.Sprite {
             let lastColor = null;
             for (let x = 0; x < COLS; x++) {
                 const gem = this.getGem(x, y);
-                const color = gem && gem.alive ? gem.color : null;
+                const color = this.getMatchLineColor(gem);
                 if (color && color === lastColor) {
                     line.push(gem);
                 } else {
@@ -703,7 +723,7 @@ export default class Play extends Laya.Sprite {
             let lastColor = null;
             for (let y = 0; y < ROWS; y++) {
                 const gem = this.getGem(x, y);
-                const color = gem && gem.alive ? gem.color : null;
+                const color = this.getMatchLineColor(gem);
                 if (color && color === lastColor) {
                     line.push(gem);
                 } else {
@@ -722,18 +742,116 @@ export default class Play extends Laya.Sprite {
         return matches;
     }
 
+    collectAxisLine(x, y, horizontal) {
+        const center = this.getGem(x, y);
+        const color = this.getMatchLineColor(center);
+        if (!color) return [];
+
+        const gems = [];
+        if (horizontal) {
+            let startX = x;
+            while (startX > 0) {
+                const prev = this.getGem(startX - 1, y);
+                if (this.getMatchLineColor(prev) !== color) break;
+                startX--;
+            }
+            for (let cx = startX; cx < COLS; cx++) {
+                const gem = this.getGem(cx, y);
+                if (this.getMatchLineColor(gem) !== color) break;
+                gems.push(gem);
+            }
+        } else {
+            let startY = y;
+            while (startY > 0) {
+                const prev = this.getGem(x, startY - 1);
+                if (this.getMatchLineColor(prev) !== color) break;
+                startY--;
+            }
+            for (let cy = startY; cy < ROWS; cy++) {
+                const gem = this.getGem(x, cy);
+                if (this.getMatchLineColor(gem) !== color) break;
+                gems.push(gem);
+            }
+        }
+        return gems;
+    }
+
+    findTLShapes() {
+        const shapes = [];
+        const seen = new Set();
+
+        for (let y = 0; y < ROWS; y++) {
+            for (let x = 0; x < COLS; x++) {
+                const intersection = this.getGem(x, y);
+                if (!this.getMatchLineColor(intersection)) continue;
+
+                const key = `${x}:${y}`;
+                if (seen.has(key)) continue;
+
+                const hLine = this.collectAxisLine(x, y, true);
+                const vLine = this.collectAxisLine(x, y, false);
+                if (hLine.length < 3 || vLine.length < 3) continue;
+
+                seen.add(key);
+                const allGems = new Set(hLine);
+                vLine.forEach(gem => allGems.add(gem));
+                shapes.push({
+                    intersection,
+                    hLine,
+                    vLine,
+                    allGems: Array.from(allGems),
+                });
+            }
+        }
+        return shapes;
+    }
+
+    setSpawnPlan(spawnPlans, gem, type) {
+        const current = spawnPlans.get(gem);
+        if (!current || SPECIAL_PRIORITY[type] > SPECIAL_PRIORITY[current]) {
+            spawnPlans.set(gem, type);
+        }
+    }
+
+    pickTLSpawnGem(shape, preferredGems) {
+        const { intersection, allGems } = shape;
+        const preferred = preferredGems.find(gem => gem === intersection && !gem.specialType);
+        if (preferred) return preferred;
+
+        const normalGems = allGems.filter(gem => !gem.specialType);
+        if (normalGems.indexOf(intersection) !== -1) return intersection;
+        if (normalGems.length) return normalGems[Math.floor(normalGems.length / 2)];
+        return intersection;
+    }
+
     processMatches(matches, preferredGems) {
         const spawnPlans = new Map();
         const clearSet = new Set();
+        const tlUnion = new Set();
 
         matches.forEach(group => {
             group.forEach(gem => clearSet.add(gem));
-            if (group.length >= 4) {
+        });
+
+        this.findTLShapes().forEach(shape => {
+            if (shape.hLine.length >= 5 || shape.vLine.length >= 5) return;
+
+            shape.allGems.forEach(gem => {
+                clearSet.add(gem);
+                tlUnion.add(gem);
+            });
+            const spawnGem = this.pickTLSpawnGem(shape, preferredGems);
+            this.setSpawnPlan(spawnPlans, spawnGem, SPECIAL_TYPES.OCTOPUS);
+        });
+
+        matches.forEach(group => {
+            if (group.length >= 5) {
                 const spawnGem = this.pickSpecialSpawnGem(group, preferredGems);
-                const nextType = group.length >= 5 ? SPECIAL_TYPES.RAINBOW : SPECIAL_TYPES.BOMB;
-                const currentType = spawnPlans.get(spawnGem);
-                if (!currentType || (currentType === SPECIAL_TYPES.BOMB && nextType === SPECIAL_TYPES.RAINBOW)) {
-                    spawnPlans.set(spawnGem, nextType);
+                this.setSpawnPlan(spawnPlans, spawnGem, SPECIAL_TYPES.WHALE);
+            } else if (group.length >= 4) {
+                const spawnGem = this.pickSpecialSpawnGem(group, preferredGems);
+                if (!tlUnion.has(spawnGem)) {
+                    this.setSpawnPlan(spawnPlans, spawnGem, SPECIAL_TYPES.SHARK);
                 }
             }
         });
@@ -751,8 +869,10 @@ export default class Play extends Laya.Sprite {
         if (preferred) return preferred;
 
         const normalGems = group.filter(gem => !gem.specialType);
-        const pool = normalGems.length ? normalGems : group;
-        return pool[Math.floor(pool.length / 2)];
+        if (!normalGems.length) {
+            return group[Math.floor(group.length / 2)];
+        }
+        return normalGems[Math.floor(normalGems.length / 2)];
     }
 
     applyClearPlan(baseClearList, specialSpawns) {
@@ -796,31 +916,61 @@ export default class Play extends Laya.Sprite {
         Laya.timer.once(260, this, this.dropGems);
     }
 
+    resolveRainbowTriggerColor(triggerGem, baseClearList) {
+        for (let i = 0; i < baseClearList.length; i++) {
+            const gem = baseClearList[i];
+            if (gem && gem.alive && gem !== triggerGem && !gem.specialType) {
+                return gem.color;
+            }
+        }
+        return triggerGem.color;
+    }
+
     expandSpecialClearSet(baseClearList) {
         const finalSet = new Set(baseClearList);
-        const queue = baseClearList.slice();
+        const queue = [];
+        const seen = new Set();
+
+        const enqueue = (gem) => {
+            if (!gem || !gem.alive || seen.has(gem)) return;
+            seen.add(gem);
+            finalSet.add(gem);
+            queue.push(gem);
+        };
+
+        // 先引爆本波要消掉的特殊棋，避免和普通棋一起排队时被当成普通三连
+        baseClearList.forEach(gem => {
+            if (gem && gem.alive && gem.specialType) {
+                enqueue(gem);
+            }
+        });
 
         while (queue.length) {
             const gem = queue.shift();
             if (!gem || !gem.alive || !gem.specialType) continue;
 
-            if (gem.specialType === SPECIAL_TYPES.BOMB) {
+            if (gem.specialType === SPECIAL_TYPES.SHARK) {
                 for (let x = gem.posX - 1; x <= gem.posX + 1; x++) {
                     for (let y = gem.posY - 1; y <= gem.posY + 1; y++) {
-                        const nearGem = this.getGem(x, y);
-                        if (nearGem && nearGem.alive && !finalSet.has(nearGem)) {
-                            finalSet.add(nearGem);
-                            queue.push(nearGem);
-                        }
+                        enqueue(this.getGem(x, y));
                     }
                 }
             }
 
-            if (gem.specialType === SPECIAL_TYPES.RAINBOW) {
+            if (gem.specialType === SPECIAL_TYPES.OCTOPUS) {
+                for (let x = 0; x < COLS; x++) {
+                    enqueue(this.getGem(x, gem.posY));
+                }
+                for (let y = 0; y < ROWS; y++) {
+                    enqueue(this.getGem(gem.posX, y));
+                }
+            }
+
+            if (gem.specialType === SPECIAL_TYPES.WHALE) {
+                const triggerColor = this.resolveRainbowTriggerColor(gem, baseClearList);
                 this.getAllAliveGems().forEach(item => {
-                    if (item.color === gem.color && !finalSet.has(item)) {
-                        finalSet.add(item);
-                        queue.push(item);
+                    if (item.color === triggerColor) {
+                        enqueue(item);
                     }
                 });
             }
@@ -837,6 +987,17 @@ export default class Play extends Laya.Sprite {
                     clearSet.add(nearGem);
                 }
             }
+        }
+    }
+
+    addCrossLinesToSet(gem, clearSet) {
+        for (let x = 0; x < COLS; x++) {
+            const rowGem = this.getGem(x, gem.posY);
+            if (rowGem && rowGem.alive) clearSet.add(rowGem);
+        }
+        for (let y = 0; y < ROWS; y++) {
+            const colGem = this.getGem(gem.posX, y);
+            if (colGem && colGem.alive) clearSet.add(colGem);
         }
     }
 
